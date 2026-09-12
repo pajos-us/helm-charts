@@ -1,37 +1,29 @@
-actualbudget:
-  login:
-    allowedLoginMethods: ["password"]
-  ingress:
-    enabled: true
-    hosts:
-    - host: budget.pajos.us
-      paths:
-      - path: /
-        pathType: Prefix
-  persistence:
-    enabled: true
-  extraContainers:
-  - name: api
-    image: jhonderson/actual-http-api:latest
-    livenessProbe:
-      httpGet:
-        path: /api-docs
-        port: api
-    ports:
-      - containerPort: 5007
-        name: api
-        protocol: TCP
-    readinessProbe:
-      httpGet:
-        path: /api-docs
-        port: api
-    env:
-    - name: ACTUAL_SERVER_URL
-      value: http://localhost:5006
-    - name: ACTUAL_SERVER_PASSWORD
-      value: Hossman11*
-    - name: API_KEY
-      value: actual
-    volumeMounts:
-    - name: data
-      mountPath: /usr/src/app/data
+actualbudget: {}
+
+sidecarServices: []
+# - name: api
+#   type: ClusterIP
+#   annotations: {}
+#   labels: {}
+#   selector: {}
+#   ports:
+#     - name: api
+#       port: 5007
+#       targetPort: api
+#       protocol: TCP
+
+additionalIngresses: []
+# - name: api
+#   className: ""
+#   annotations: {}
+#   labels: {}
+#   tls: []
+#   hosts:
+#     - host: budget.example.com
+#       paths:
+#         - path: /api
+#           pathType: Prefix
+#           serviceName: RELEASE-NAME-api
+#           servicePort: 5007
+
+extraObjects: []

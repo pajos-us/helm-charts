@@ -1,0 +1,38 @@
+{{- range .Values.sidecarServices }}
+{{- $name := required "sidecarServices[].name is required" .name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ default (printf "%s-%s" $.Release.Name $name) .serviceName | trunc 63 | trimSuffix "-" }}
+  {{- with .labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ default "ClusterIP" .type }}
+  selector:
+    {{- if .selector }}
+    {{- toYaml .selector | nindent 4 }}
+    {{- else }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/name: actualbudget
+    {{- end }}
+  ports:
+    {{- range required (printf "sidecarServices[%s].ports is required" $name) .ports }}
+    - name: {{ required (printf "sidecarServices[%s].ports[].name is required" $name) .name }}
+      port: {{ required (printf "sidecarServices[%s].ports[].port is required" $name) .port }}
+      targetPort: {{ default .name .targetPort }}
+      protocol: {{ default "TCP" .protocol }}
+      {{- with .appProtocol }}
+      appProtocol: {{ . }}
+      {{- end }}
+      {{- with .nodePort }}
+      nodePort: {{ . }}
+      {{- end }}
+    {{- end }}
+{{- end }}

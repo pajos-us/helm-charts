@@ -1,0 +1,46 @@
+{{- range .Values.additionalIngresses }}
+{{- $name := required "additionalIngresses[].name is required" .name }}
+{{- $ingressName := default (printf "%s-%s" $.Release.Name $name) .ingressName }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $ingressName | trunc 63 | trimSuffix "-" }}
+  {{- with .labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range required (printf "additionalIngresses[%s].hosts is required" $name) .hosts }}
+    - host: {{ required (printf "additionalIngresses[%s].hosts[].host is required" $name) .host | quote }}
+      http:
+        paths:
+          {{- range required (printf "additionalIngresses[%s].hosts[].paths is required" $name) .paths }}
+          {{- $serviceName := default (printf "%s-%s" $.Release.Name $name) .serviceName }}
+          {{- $servicePort := required (printf "additionalIngresses[%s].hosts[].paths[].servicePort is required" $name) .servicePort }}
+          - path: {{ required (printf "additionalIngresses[%s].hosts[].paths[].path is required" $name) .path }}
+            pathType: {{ default "Prefix" .pathType }}
+            backend:
+              service:
+                name: {{ $serviceName | trunc 63 | trimSuffix "-" }}
+                port:
+                  {{- if kindIs "string" $servicePort }}
+                  name: {{ $servicePort }}
+                  {{- else }}
+                  number: {{ $servicePort }}
+                  {{- end }}
+          {{- end }}
+    {{- end }}
+{{- end }}
