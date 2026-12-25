@@ -1,0 +1,6 @@
+dependencies:
+- name: actualbudget
+  repository: https://community-charts.github.io/helm-charts
+  version: 1.9.6
+digest: sha256:23557e3f15b5e83e6ac51620930a6a4996865dab39634a821f6268d8f8f3b6e2
+generated: "2026-12-24T19:27:25.423398401-07:00"

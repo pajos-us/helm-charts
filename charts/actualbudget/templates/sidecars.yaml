@@ -1,0 +1,20 @@
+{{- if .Values.actualSidecars }}
+{{- if ne .Release.Name "actualbudget" }}
+{{- fail "The sidecars.yaml profile requires release name actualbudget" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: actualbudget-litellm-config
+data:
+  config.yaml: |
+{{ .Files.Get "files/config.yaml" | trimSuffix "\n" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: actualbudget-mcp-schema-fix
+data:
+  bootstrap.py: |
+{{ .Files.Get "files/bootstrap.py" | trimSuffix "\n" | indent 4 }}
+{{- end }}

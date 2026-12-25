@@ -1,0 +1,26 @@
+{{- if .Values.actualSidecars }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: actualbudget-sidecar-test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded,hook-failed
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  activeDeadlineSeconds: 150
+  containers:
+    - name: integration
+      image: {{ (index .Values.actualbudget.extraContainers 1).image | quote }}
+      command: ["/opt/venv/bin/python", "-u", "-c"]
+      args:
+        - |
+{{ .Files.Get "files/check.py" | indent 10 }}
+      env:
+        - name: KEY
+          valueFrom:
+            secretKeyRef:
+              name: actualbudget-api-secrets
+              key: password
+{{- end }}

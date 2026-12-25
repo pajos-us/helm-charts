@@ -1,0 +1,136 @@
+actualbudget:
+  extraContainers:
+  - env:
+    - name: NODE_ENV
+      value: production
+    - name: PORT
+      value: '5007'
+    - name: ACTUAL_SERVER_URL
+      value: http://127.0.0.1:5006/
+    - name: ACTUAL_SERVER_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          key: password
+          name: actualbudget-api-secrets
+    - name: API_KEY
+      valueFrom:
+        secretKeyRef:
+          key: password
+          name: actualbudget-api-secrets
+    - name: SWAGGER_PROTOCOL
+      value: http
+    - name: SWAGGER_HOST
+      value: localhost
+    - name: SWAGGER_PORT
+      value: '80'
+    - name: SWAGGER_BASE_PATH
+      value: v1
+    image: jhonderson/actual-http-api:26.12.1@sha256:333e446bcae1b69d67b0f16d3d5d387fe8fb5709612dfa5b6fa8c47073792539
+    imagePullPolicy: IfNotPresent
+    livenessProbe:
+      httpGet:
+        path: /api-docs/swagger.json
+        port: actual-api
+      initialDelaySeconds: 15
+      periodSeconds: 20
+    name: actual-http-api
+    ports:
+    - containerPort: 5007
+      name: actual-api
+      protocol: TCP
+    readinessProbe:
+      httpGet:
+        path: /api-docs/swagger.json
+        port: actual-api
+      initialDelaySeconds: 5
+      periodSeconds: 10
+    volumeMounts:
+    - mountPath: /usr/src/app/data
+      name: data
+  - args:
+    - --config
+    - /etc/litellm/config.yaml
+    - --port
+    - '4000'
+    command:
+    - /opt/venv/bin/python
+    - /etc/mcp-schema-fix/bootstrap.py
+    env:
+    - name: LITELLM_MASTER_KEY
+      valueFrom:
+        secretKeyRef:
+          key: password
+          name: actualbudget-api-secrets
+    - name: ACTUAL_HTTP_API_KEY
+      valueFrom:
+        secretKeyRef:
+          key: password
+          name: actualbudget-api-secrets
+    - name: LITELLM_LOG
+      value: INFO
+    image: hwdsl2/litellm-server@sha256:d511b5340ba1bb837a213251579fb8b4fd59760cfa72b33b2be4899b6eeb9c7c
+    imagePullPolicy: IfNotPresent
+    livenessProbe:
+      httpGet:
+        path: /health/liveliness
+        port: mcp
+      initialDelaySeconds: 30
+      periodSeconds: 20
+    name: litellm-mcp
+    ports:
+    - containerPort: 4000
+      name: mcp
+      protocol: TCP
+    readinessProbe:
+      httpGet:
+        path: /health/readiness
+        port: mcp
+      initialDelaySeconds: 10
+      periodSeconds: 10
+    startupProbe:
+      failureThreshold: 60
+      httpGet:
+        path: /health/readiness
+        port: mcp
+      periodSeconds: 5
+      timeoutSeconds: 3
+    volumeMounts:
+    - mountPath: /etc/litellm/config.yaml
+      name: litellm-config
+      readOnly: true
+      subPath: config.yaml
+    - mountPath: /etc/mcp-schema-fix
+      name: mcp-schema-fix
+      readOnly: true
+  volumes:
+  - configMap:
+      name: actualbudget-litellm-config
+    name: litellm-config
+  - configMap:
+      name: actualbudget-mcp-schema-fix
+    name: mcp-schema-fix
+  image:
+    digest: sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+    tag: 26.12.0
+  strategy:
+    rollingUpdate: null
+    type: Recreate
+  persistence:
+    enabled: true
+  login:
+    allowedLoginMethods:
+    - password
+sidecarServices:
+- name: api
+  ports:
+  - name: actual-api
+    port: 5007
+    protocol: TCP
+    targetPort: actual-api
+- name: mcp
+  ports:
+  - name: mcp
+    port: 4000
+    protocol: TCP
+    targetPort: mcp
+actualSidecars: true

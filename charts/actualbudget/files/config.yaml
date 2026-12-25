@@ -1,0 +1,12 @@
+mcp_servers:
+  actualbudget_api:
+    url: "http://127.0.0.1:5007/v1"
+    spec_path: "http://127.0.0.1:5007/api-docs/swagger.json"
+    auth_type: "api_key"
+    auth_value: "os.environ/ACTUAL_HTTP_API_KEY"
+    description: "Actual Budget REST API exposed as MCP tools through LiteLLM."
+litellm_settings:
+  user_url_validation: true
+  user_url_allowed_hosts:
+    - "127.0.0.1"
+    - "127.0.0.1:5007"
