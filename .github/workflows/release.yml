@@ -19,6 +19,12 @@ jobs:
           git config user.name "$GITHUB_ACTOR"
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
+      - name: Configure Actual Budget dependency and validate both profiles
+        run: |
+          helm repo add community-charts https://community-charts.github.io/helm-charts
+          helm lint charts/actualbudget --strict
+          helm template actualbudget charts/actualbudget -f charts/actualbudget/sidecars.yaml > /dev/null
+
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@v1.1.0
         env:

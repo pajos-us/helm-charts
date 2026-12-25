@@ -37,6 +37,7 @@ including .migrate, before upgrades. Helm rollback does not restore data.
 
 1. Verify API SDK compatibility, refresh image digests, bump Chart.yaml,
    run helm dependency update and commit Chart.lock and the vendored archive.
+   Register the community-charts repository first, as in the release workflow.
 2. Lint both profiles, compare rendered resources with the installed release
    and test new images against an isolated data copy.
 3. Push to master, wait for Release Charts and verify the package checksum
